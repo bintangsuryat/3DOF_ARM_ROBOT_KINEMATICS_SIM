@@ -1,0 +1,6 @@
+{
+  "name": "KineLab 3-DOF",
+  "description": "Simulasi inverse kinematics dan grafik gerakan real-time untuk robot lengan artikulasi 3-DOF.",
+  "requestFramePermissions": [],
+  "majorCapabilities": []
+}
