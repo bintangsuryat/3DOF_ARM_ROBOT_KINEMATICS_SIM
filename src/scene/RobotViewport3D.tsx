@@ -11,6 +11,7 @@ import {
 } from '../kinematics/kinematicsEngine';
 import { createRobotMaterials, createTextSprite } from './materials';
 import { buildArticulatedRobotRig, RobotRig } from './robotMeshBuilder';
+import { Translations } from '../i18n/translations';
 
 export type CameraPresetId = 'iso' | 'top' | 'side' | 'front';
 
@@ -34,6 +35,7 @@ interface RobotViewport3DProps {
   onToggleWorkspace: () => void;
   onToggleDhFrames: () => void;
   onToggleTrail: () => void;
+  t: Translations['viewport'];
 }
 
 const MAX_TRAIL_POINTS = 480;
@@ -221,6 +223,7 @@ export const RobotViewport3D: React.FC<RobotViewport3DProps> = ({
   onToggleWorkspace,
   onToggleDhFrames,
   onToggleTrail,
+  t,
 }) => {
   const mountRef = useRef<HTMLDivElement | null>(null);
   const [contextLost, setContextLost] = useState(false);
@@ -706,10 +709,8 @@ export const RobotViewport3D: React.FC<RobotViewport3DProps> = ({
       {contextLost && (
         <div className="absolute inset-0 z-20 flex items-center justify-center bg-slate-50/95 text-slate-800 p-6">
           <div className="max-w-sm text-center border border-slate-200 bg-white rounded-lg p-5">
-            <p className="text-sm font-semibold">Konteks WebGL terputus</p>
-            <p className="text-xs text-slate-500 mt-1">
-              Peramban sedang memulihkan akselerasi grafis 3D. Muat ulang halaman jika tampilan belum kembali.
-            </p>
+            <p className="text-sm font-semibold">{t.contextLostTitle}</p>
+            <p className="text-xs text-slate-500 mt-1">{t.contextLostDesc}</p>
           </div>
         </div>
       )}
@@ -718,10 +719,10 @@ export const RobotViewport3D: React.FC<RobotViewport3DProps> = ({
       <div className="absolute top-3 left-3 z-10 flex flex-wrap items-center gap-1 bg-white/95 border border-slate-200 rounded-md p-1 shadow-xs">
         {(
           [
-            { id: 'iso', label: 'Isometrik' },
-            { id: 'top', label: 'Atas XY' },
-            { id: 'side', label: 'Samping XZ' },
-            { id: 'front', label: 'Depan YZ' },
+            { id: 'iso', label: t.cameras.iso },
+            { id: 'top', label: t.cameras.top },
+            { id: 'side', label: t.cameras.side },
+            { id: 'front', label: t.cameras.front },
           ] as { id: CameraPresetId; label: string }[]
         ).map((cam) => (
           <button
@@ -750,7 +751,7 @@ export const RobotViewport3D: React.FC<RobotViewport3DProps> = ({
               : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
           }`}
         >
-          Jejak TCP
+          {t.tcpTrail}
         </button>
         <button
           type="button"
@@ -761,7 +762,7 @@ export const RobotViewport3D: React.FC<RobotViewport3DProps> = ({
               : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
           }`}
         >
-          Sumbu DH
+          {t.dhFrames}
         </button>
         <button
           type="button"
@@ -772,15 +773,13 @@ export const RobotViewport3D: React.FC<RobotViewport3DProps> = ({
               : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
           }`}
         >
-          Workspace
+          {t.workspace}
         </button>
       </div>
 
       {/* Bottom-Left Subtle Interaction Hint */}
       <div className="pointer-events-none absolute bottom-2.5 left-3 z-10 bg-white/90 border border-slate-200 rounded px-2.5 py-1 text-[11px] text-slate-600">
-        {isManualMode
-          ? 'Seret bola merah untuk menggeser target XY · Putar kamera dengan klik-seret · Gulir untuk zoom'
-          : 'Klik-seret untuk putar kamera 3D · Gulir untuk zoom · Garis putus: referensi · Biru: jejak aktual'}
+        {isManualMode ? t.hintManual : t.hintTrajectory}
       </div>
     </div>
   );

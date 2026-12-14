@@ -11,6 +11,7 @@ import {
   TrajectoryType,
   Vec3,
 } from '../kinematics/kinematicsEngine';
+import { Translations } from '../i18n/translations';
 
 export type ControlMode = 'ik' | 'fk';
 
@@ -31,15 +32,8 @@ interface ControlSidebarProps {
   onElbowConfigChange: (cfg: ElbowConfig) => void;
   latestSample: TelemetrySample;
   fkResult: ForwardKinematicsResult;
+  t: Translations['sidebar'];
 }
-
-const TRAJECTORY_OPTIONS: { id: TrajectoryType; label: string }[] = [
-  { id: 'infinity', label: 'Infinity (∞)' },
-  { id: 'circle', label: 'Lingkaran' },
-  { id: 'square', label: 'Persegi' },
-  { id: 'helix', label: 'Helix 3D' },
-  { id: 'manual', label: 'Target Manual' },
-];
 
 export const ControlSidebar: React.FC<ControlSidebarProps> = ({
   controlMode,
@@ -58,8 +52,17 @@ export const ControlSidebar: React.FC<ControlSidebarProps> = ({
   onElbowConfigChange,
   latestSample,
   fkResult,
+  t,
 }) => {
   const [activeTab, setActiveTab] = useState<'motion' | 'kinematics'>('motion');
+
+  const trajectoryOptions: { id: TrajectoryType; label: string }[] = [
+    { id: 'infinity', label: t.trajectories.infinity },
+    { id: 'circle', label: t.trajectories.circle },
+    { id: 'square', label: t.trajectories.square },
+    { id: 'helix', label: t.trajectories.helix },
+    { id: 'manual', label: t.trajectories.manual },
+  ];
 
   const maxReach = links.a2 + links.a3;
   const tcpMatrix = fkResult.frames[3].matrix;
@@ -78,7 +81,7 @@ export const ControlSidebar: React.FC<ControlSidebarProps> = ({
                 : 'text-slate-600 hover:text-slate-900'
             }`}
           >
-            Lintasan & Target
+            {t.tabMotion}
           </button>
           <button
             type="button"
@@ -89,7 +92,7 @@ export const ControlSidebar: React.FC<ControlSidebarProps> = ({
                 : 'text-slate-600 hover:text-slate-900'
             }`}
           >
-            Sendi & Tabel DH
+            {t.tabKinematics}
           </button>
         </div>
       </div>
@@ -101,9 +104,9 @@ export const ControlSidebar: React.FC<ControlSidebarProps> = ({
             {/* Mode Kinematika */}
             <div>
               <div className="flex items-center justify-between mb-2">
-                <h2 className="text-xs font-semibold text-slate-800">Mode Penggerak</h2>
+                <h2 className="text-xs font-semibold text-slate-800">{t.driveMode}</h2>
                 <span className="text-[11px] font-mono text-slate-500">
-                  {controlMode === 'ik' ? 'Inverse Kinematics' : 'Forward Kinematics'}
+                  {controlMode === 'ik' ? t.ikLabel : t.fkLabel}
                 </span>
               </div>
               <div className="grid grid-cols-2 gap-1 p-1 bg-slate-100 border border-slate-200 rounded-md">
@@ -116,7 +119,7 @@ export const ControlSidebar: React.FC<ControlSidebarProps> = ({
                       : 'text-slate-600 hover:text-slate-900'
                   }`}
                 >
-                  Inverse Kinematics
+                  {t.ikButton}
                 </button>
                 <button
                   type="button"
@@ -127,7 +130,7 @@ export const ControlSidebar: React.FC<ControlSidebarProps> = ({
                       : 'text-slate-600 hover:text-slate-900'
                   }`}
                 >
-                  Forward (Sendi)
+                  {t.fkButton}
                 </button>
               </div>
             </div>
@@ -137,13 +140,13 @@ export const ControlSidebar: React.FC<ControlSidebarProps> = ({
                 {/* Trajectory Selector */}
                 <div className="pt-3 border-t border-slate-200">
                   <div className="flex items-center justify-between mb-2">
-                    <h2 className="text-xs font-semibold text-slate-800">Pola Lintasan 3D</h2>
+                    <h2 className="text-xs font-semibold text-slate-800">{t.trajectoryPattern}</h2>
                     <span className="text-[11px] font-mono text-slate-500">
-                      Jangkauan {maxReach.toFixed(2)} m
+                      {t.reach} {maxReach.toFixed(2)} m
                     </span>
                   </div>
                   <div className="grid grid-cols-2 gap-1.5">
-                    {TRAJECTORY_OPTIONS.map((opt) => (
+                    {trajectoryOptions.map((opt) => (
                       <button
                         key={opt.id}
                         type="button"
@@ -169,20 +172,20 @@ export const ControlSidebar: React.FC<ControlSidebarProps> = ({
                 {trajectory.type === 'manual' ? (
                   <div className="pt-3 border-t border-slate-200 space-y-3">
                     <div className="flex items-center justify-between">
-                      <h2 className="text-xs font-semibold text-slate-800">Koordinat Target XYZ</h2>
+                      <h2 className="text-xs font-semibold text-slate-800">{t.manualTargetTitle}</h2>
                       <button
                         type="button"
                         onClick={() => onManualTargetChange([0.42, 0.0, 0.22])}
                         className="text-[11px] font-medium text-blue-600 hover:underline cursor-pointer"
                       >
-                        Reset Pusat
+                        {t.resetCenter}
                       </button>
                     </div>
                     {(
                       [
-                        { idx: 0, label: 'Target X', min: -0.65, max: 0.72, color: 'text-red-600' },
-                        { idx: 1, label: 'Target Y', min: -0.65, max: 0.65, color: 'text-emerald-600' },
-                        { idx: 2, label: 'Target Z', min: 0.02, max: 0.85, color: 'text-blue-600' },
+                        { idx: 0, label: t.targetX, min: -0.65, max: 0.72, color: 'text-red-600' },
+                        { idx: 1, label: t.targetY, min: -0.65, max: 0.65, color: 'text-emerald-600' },
+                        { idx: 2, label: t.targetZ, min: 0.02, max: 0.85, color: 'text-blue-600' },
                       ] as const
                     ).map((axis) => (
                       <div key={axis.label} className="space-y-1">
@@ -211,11 +214,11 @@ export const ControlSidebar: React.FC<ControlSidebarProps> = ({
                   </div>
                 ) : (
                   <div className="pt-3 border-t border-slate-200 space-y-3">
-                    <h2 className="text-xs font-semibold text-slate-800">Parameter Lintasan</h2>
+                    <h2 className="text-xs font-semibold text-slate-800">{t.trajectoryParams}</h2>
 
                     <div className="space-y-1">
                       <div className="flex justify-between text-xs">
-                        <span className="text-slate-600">Radius / Skala (R)</span>
+                        <span className="text-slate-600">{t.radiusScale}</span>
                         <span className="font-mono tabular-nums text-slate-900">
                           {trajectory.radius.toFixed(2)} m
                         </span>
@@ -238,7 +241,7 @@ export const ControlSidebar: React.FC<ControlSidebarProps> = ({
 
                     <div className="space-y-1">
                       <div className="flex justify-between text-xs">
-                        <span className="text-slate-600">Kecepatan Sudut (ω)</span>
+                        <span className="text-slate-600">{t.angularSpeed}</span>
                         <span className="font-mono tabular-nums text-slate-900">
                           {trajectory.speed.toFixed(2)} rad/s
                         </span>
@@ -261,7 +264,7 @@ export const ControlSidebar: React.FC<ControlSidebarProps> = ({
 
                     <div className="space-y-1">
                       <div className="flex justify-between text-xs">
-                        <span className="text-slate-600">Pusat X (X_c)</span>
+                        <span className="text-slate-600">{t.centerX}</span>
                         <span className="font-mono tabular-nums text-slate-900">
                           {trajectory.center[0].toFixed(2)} m
                         </span>
@@ -288,7 +291,7 @@ export const ControlSidebar: React.FC<ControlSidebarProps> = ({
 
                     <div className="space-y-1">
                       <div className="flex justify-between text-xs">
-                        <span className="text-slate-600">Ketinggian Bidang (Z_c)</span>
+                        <span className="text-slate-600">{t.planeHeight}</span>
                         <span className="font-mono tabular-nums text-slate-900">
                           {trajectory.center[2].toFixed(2)} m
                         </span>
@@ -316,7 +319,7 @@ export const ControlSidebar: React.FC<ControlSidebarProps> = ({
                     {trajectory.type === 'helix' && (
                       <div className="space-y-1">
                         <div className="flex justify-between text-xs">
-                          <span className="text-slate-600">Amplitudo Vertikal (ΔZ)</span>
+                          <span className="text-slate-600">{t.helixAmp}</span>
                           <span className="font-mono tabular-nums text-slate-900">
                             {trajectory.helixAmp.toFixed(2)} m
                           </span>
@@ -342,7 +345,7 @@ export const ControlSidebar: React.FC<ControlSidebarProps> = ({
 
                 {/* Solver & Elbow Configuration */}
                 <div className="pt-3 border-t border-slate-200 space-y-2.5">
-                  <h2 className="text-xs font-semibold text-slate-800">Metode Solver IK & Siku</h2>
+                  <h2 className="text-xs font-semibold text-slate-800">{t.solverAndElbow}</h2>
                   <div className="grid grid-cols-2 gap-1 p-1 bg-slate-100 border border-slate-200 rounded-md">
                     <button
                       type="button"
@@ -353,7 +356,7 @@ export const ControlSidebar: React.FC<ControlSidebarProps> = ({
                           : 'text-slate-600 hover:text-slate-900'
                       }`}
                     >
-                      Newton-Raphson
+                      {t.newtonRaphson}
                     </button>
                     <button
                       type="button"
@@ -364,7 +367,7 @@ export const ControlSidebar: React.FC<ControlSidebarProps> = ({
                           : 'text-slate-600 hover:text-slate-900'
                       }`}
                     >
-                      Analitik Tertutup
+                      {t.analyticClosed}
                     </button>
                   </div>
 
@@ -378,7 +381,7 @@ export const ControlSidebar: React.FC<ControlSidebarProps> = ({
                           : 'text-slate-600 hover:text-slate-900'
                       }`}
                     >
-                      Elbow-Up
+                      {t.elbowUp}
                     </button>
                     <button
                       type="button"
@@ -389,7 +392,7 @@ export const ControlSidebar: React.FC<ControlSidebarProps> = ({
                           : 'text-slate-600 hover:text-slate-900'
                       }`}
                     >
-                      Elbow-Down
+                      {t.elbowDown}
                     </button>
                   </div>
                 </div>
@@ -398,21 +401,21 @@ export const ControlSidebar: React.FC<ControlSidebarProps> = ({
               /* Forward Kinematics Direct Joint Sliders */
               <div className="pt-3 border-t border-slate-200 space-y-3">
                 <div className="flex items-center justify-between">
-                  <h2 className="text-xs font-semibold text-slate-800">Kontrol Sudut Sendi (FK)</h2>
+                  <h2 className="text-xs font-semibold text-slate-800">{t.fkTitle}</h2>
                   <button
                     type="button"
                     onClick={() => onFkAnglesDegChange([0, 45, -90])}
                     className="text-[11px] font-medium text-blue-600 hover:underline cursor-pointer"
                   >
-                    Pose Awal
+                    {t.homePose}
                   </button>
                 </div>
 
                 {(
                   [
-                    { idx: 0, label: 'q1 · Base Yaw', min: -180, max: 180, color: 'text-red-600' },
-                    { idx: 1, label: 'q2 · Shoulder Pitch', min: -30, max: 160, color: 'text-emerald-600' },
-                    { idx: 2, label: 'q3 · Elbow Pitch', min: -165, max: 165, color: 'text-blue-600' },
+                    { idx: 0, label: t.q1Label, min: -180, max: 180, color: 'text-red-600' },
+                    { idx: 1, label: t.q2Label, min: -30, max: 160, color: 'text-emerald-600' },
+                    { idx: 2, label: t.q3Label, min: -165, max: 165, color: 'text-blue-600' },
                   ] as const
                 ).map((joint) => (
                   <div key={joint.label} className="space-y-1">
@@ -443,30 +446,30 @@ export const ControlSidebar: React.FC<ControlSidebarProps> = ({
 
             {/* Live Quantitative Telemetry Block */}
             <div className="pt-3 border-t border-slate-200">
-              <h2 className="text-xs font-semibold text-slate-800 mb-2">Telemetri Kinematika</h2>
+              <h2 className="text-xs font-semibold text-slate-800 mb-2">{t.telemetryTitle}</h2>
               <div className="grid grid-cols-2 gap-2 text-xs">
                 <div className="p-2 bg-slate-50 border border-slate-200 rounded">
-                  <div className="text-[11px] text-slate-500">Sudut q1 / q2 / q3</div>
+                  <div className="text-[11px] text-slate-500">{t.anglesLabel}</div>
                   <div className="font-mono tabular-nums font-semibold text-slate-900 mt-0.5 text-[11px]">
                     {latestSample.qDeg[0].toFixed(1)}° / {latestSample.qDeg[1].toFixed(1)}° /{' '}
                     {latestSample.qDeg[2].toFixed(1)}°
                   </div>
                 </div>
                 <div className="p-2 bg-slate-50 border border-slate-200 rounded">
-                  <div className="text-[11px] text-slate-500">Posisi TCP (X, Y, Z)</div>
+                  <div className="text-[11px] text-slate-500">{t.tcpPositionLabel}</div>
                   <div className="font-mono tabular-nums font-semibold text-slate-900 mt-0.5 text-[11px]">
                     {latestSample.actual[0].toFixed(2)}, {latestSample.actual[1].toFixed(2)},{' '}
                     {latestSample.actual[2].toFixed(2)} m
                   </div>
                 </div>
                 <div className="p-2 bg-slate-50 border border-slate-200 rounded">
-                  <div className="text-[11px] text-slate-500">Error / Iterasi Solver</div>
+                  <div className="text-[11px] text-slate-500">{t.errorIterLabel}</div>
                   <div className="font-mono tabular-nums font-semibold text-slate-900 mt-0.5 text-[11px]">
-                    {latestSample.errorMm.toFixed(2)} mm · {latestSample.iterations} iter
+                    {latestSample.errorMm.toFixed(2)} mm · {latestSample.iterations} {t.iterUnit}
                   </div>
                 </div>
                 <div className="p-2 bg-slate-50 border border-slate-200 rounded">
-                  <div className="text-[11px] text-slate-500">Manipulabilitas (|det J|)</div>
+                  <div className="text-[11px] text-slate-500">{t.manipulabilityLabel}</div>
                   <div className="font-mono tabular-nums font-semibold text-slate-900 mt-0.5 text-[11px]">
                     {latestSample.manipulability.toFixed(4)}
                   </div>
@@ -479,21 +482,21 @@ export const ControlSidebar: React.FC<ControlSidebarProps> = ({
           <>
             <div className="space-y-3">
               <div className="flex items-center justify-between">
-                <h2 className="text-xs font-semibold text-slate-800">Dimensi Link Robot (m)</h2>
+                <h2 className="text-xs font-semibold text-slate-800">{t.linkDimensions}</h2>
                 <button
                   type="button"
                   onClick={() => onLinksChange({ d1: 0.22, a2: 0.42, a3: 0.36 })}
                   className="text-[11px] font-medium text-blue-600 hover:underline cursor-pointer"
                 >
-                  Default
+                  {t.defaultButton}
                 </button>
               </div>
 
               {(
                 [
-                  { key: 'd1', label: 'Tinggi Base (d1)', min: 0.12, max: 0.35 },
-                  { key: 'a2', label: 'Lengan Atas (a2)', min: 0.22, max: 0.55 },
-                  { key: 'a3', label: 'Lengan Bawah (a3)', min: 0.2, max: 0.5 },
+                  { key: 'd1', label: t.baseHeight, min: 0.12, max: 0.35 },
+                  { key: 'a2', label: t.upperArm, min: 0.22, max: 0.55 },
+                  { key: 'a3', label: t.forearm, min: 0.2, max: 0.5 },
                 ] as const
               ).map((item) => (
                 <div key={item.key} className="space-y-1">
@@ -524,13 +527,13 @@ export const ControlSidebar: React.FC<ControlSidebarProps> = ({
             {/* DH Parameters Table (Standard Convention, inspired by reference screenshot) */}
             <div className="pt-3 border-t border-slate-200">
               <h2 className="text-xs font-semibold text-slate-800 mb-2">
-                Tabel Parameter Denavit-Hartenberg
+                {t.dhTableTitle}
               </h2>
               <div className="border border-slate-200 rounded-md overflow-hidden">
                 <table className="w-full text-[11px] font-mono tabular-nums text-center border-collapse">
                   <thead className="bg-slate-100 text-slate-700 border-b border-slate-200">
                     <tr>
-                      <th className="py-1.5 px-1.5 font-semibold">Sendi</th>
+                      <th className="py-1.5 px-1.5 font-semibold">{t.dhJoint}</th>
                       <th className="py-1.5 px-1.5 font-semibold">aᵢ (m)</th>
                       <th className="py-1.5 px-1.5 font-semibold">dᵢ (m)</th>
                       <th className="py-1.5 px-1.5 font-semibold">αᵢ (rad)</th>
@@ -573,8 +576,8 @@ export const ControlSidebar: React.FC<ControlSidebarProps> = ({
             {/* Live Homogeneous Transformation Matrix T_0^3 */}
             <div className="pt-3 border-t border-slate-200">
               <div className="flex items-center justify-between mb-2">
-                <h2 className="text-xs font-semibold text-slate-800">Matriks Transformasi T₀³</h2>
-                <span className="text-[11px] font-mono text-slate-500">4×4 Homogen</span>
+                <h2 className="text-xs font-semibold text-slate-800">{t.matrixTitle}</h2>
+                <span className="text-[11px] font-mono text-slate-500">{t.matrixSubtitle}</span>
               </div>
               <div className="p-2 bg-slate-50 border border-slate-200 rounded-md font-mono text-[11px] tabular-nums">
                 <div className="grid grid-cols-4 gap-1 text-right">
@@ -600,7 +603,7 @@ export const ControlSidebar: React.FC<ControlSidebarProps> = ({
 
       {/* Clean Studio Attribution Footer */}
       <div className="px-4 py-2 border-t border-slate-200 bg-slate-50 text-[11px] text-slate-500 flex items-center justify-between">
-        <span>Dibuat oleh Bean Electronics Labs</span>
+        <span>{t.madeBy}</span>
         <span className="font-mono">3-DOF RRR</span>
       </div>
     </aside>

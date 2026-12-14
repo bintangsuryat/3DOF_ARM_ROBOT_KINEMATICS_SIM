@@ -21,10 +21,23 @@ import {
   solveNewtonRaphsonIK,
 } from './kinematics/kinematicsEngine';
 import { RobotViewport3D, SceneLiveData } from './scene/RobotViewport3D';
+import { Language, TRANSLATIONS } from './i18n/translations';
 
 const MAX_HISTORY_SAMPLES = 360;
+const LANG_STORAGE_KEY = 'bean_electronics_3dof_lang';
+
+function getInitialLanguage(): Language {
+  try {
+    const saved = window.localStorage.getItem(LANG_STORAGE_KEY);
+    if (saved === 'en' || saved === 'id') return saved;
+  } catch {
+    // Ignore storage access errors
+  }
+  return 'id';
+}
 
 export function App() {
+  const [language, setLanguage] = useState<Language>(getInitialLanguage);
   const [controlMode, setControlMode] = useState<ControlMode>('ik');
   const [links, setLinks] = useState<RobotLinkParams>(DEFAULT_LINK_PARAMS);
   const [trajectory, setTrajectory] = useState<TrajectoryConfig>(DEFAULT_TRAJECTORY_CONFIG);
@@ -315,12 +328,23 @@ export function App() {
     URL.revokeObjectURL(url);
   };
 
+  const handleLanguageChange = useCallback((nextLang: Language) => {
+    setLanguage(nextLang);
+    try {
+      window.localStorage.setItem(LANG_STORAGE_KEY, nextLang);
+    } catch {
+      // Ignore storage write errors
+    }
+  }, []);
+
+  const t = TRANSLATIONS[language];
+
   const solverLabel =
     controlMode === 'fk'
-      ? 'Forward Kinematics (DH)'
+      ? t.topBar.solverFk
       : solverMode === 'newton-raphson'
-      ? 'IK: Newton-Raphson DLS'
-      : 'IK: Analitik Tertutup';
+      ? t.topBar.solverNr
+      : t.topBar.solverAnalytic;
 
   return (
     <div className="h-screen w-screen flex flex-col bg-slate-50 text-slate-900 overflow-hidden">
@@ -331,6 +355,9 @@ export function App() {
         onExportCsv={handleExportCsv}
         reachable={latestSample.reachable}
         solverLabel={solverLabel}
+        language={language}
+        onLanguageChange={handleLanguageChange}
+        t={t.topBar}
       />
 
       <div className="flex-1 flex flex-col lg:flex-row min-h-0 overflow-hidden">
@@ -351,6 +378,7 @@ export function App() {
           onElbowConfigChange={setElbowConfig}
           latestSample={latestSample}
           fkResult={fkResult}
+          t={t.sidebar}
         />
 
         <main className="flex-1 flex flex-col min-w-0 min-h-0">
@@ -367,6 +395,7 @@ export function App() {
               onToggleWorkspace={() => setShowWorkspace((v) => !v)}
               onToggleDhFrames={() => setShowDhFrames((v) => !v)}
               onToggleTrail={() => setShowTrail((v) => !v)}
+              t={t.viewport}
             />
           </div>
 
@@ -375,6 +404,7 @@ export function App() {
             latestSample={latestSample}
             isExpanded={graphsExpanded}
             onToggleExpand={() => setGraphsExpanded((v) => !v)}
+            t={t.graphs}
           />
         </main>
       </div>

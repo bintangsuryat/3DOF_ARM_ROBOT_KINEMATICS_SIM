@@ -1,6 +1,7 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { ChevronDown, ChevronUp } from 'lucide-react';
 import { TelemetrySample } from '../kinematics/kinematicsEngine';
+import { Translations } from '../i18n/translations';
 
 export type GraphSecondaryMode = 'error' | 'velocity';
 
@@ -9,6 +10,7 @@ interface MotionGraphsTrayProps {
   latestSample: TelemetrySample;
   isExpanded: boolean;
   onToggleExpand: () => void;
+  t: Translations['graphs'];
 }
 
 interface ChartSeries {
@@ -301,11 +303,6 @@ const XYZ_SERIES: ChartSeries[] = [
   { label: 'Z', color: '#2563eb', getValue: (s) => s.actual[2] },
 ];
 
-const ERROR_SERIES: ChartSeries[] = [
-  { label: 'Error (mm)', color: '#d97706', getValue: (s) => s.errorMm },
-  { label: 'Manip (x100)', color: '#0891b2', getValue: (s) => s.manipulability * 100 },
-];
-
 const VELOCITY_SERIES: ChartSeries[] = [
   { label: 'dq1', color: '#dc2626', getValue: (s) => s.qDotDeg[0] },
   { label: 'dq2', color: '#16a34a', getValue: (s) => s.qDotDeg[1] },
@@ -317,9 +314,18 @@ export const MotionGraphsTray: React.FC<MotionGraphsTrayProps> = ({
   latestSample,
   isExpanded,
   onToggleExpand,
+  t,
 }) => {
   const [secondaryMode, setSecondaryMode] = useState<GraphSecondaryMode>('velocity');
   const [hoverRatio, setHoverRatio] = useState<number | null>(null);
+
+  const errorSeries = useMemo<ChartSeries[]>(
+    () => [
+      { label: t.errorSeriesLabel, color: '#d97706', getValue: (s) => s.errorMm },
+      { label: t.manipSeriesLabel, color: '#0891b2', getValue: (s) => s.manipulability * 100 },
+    ],
+    [t.errorSeriesLabel, t.manipSeriesLabel]
+  );
 
   const inspectedSample = (() => {
     const data = historyRef.current;
@@ -330,7 +336,7 @@ export const MotionGraphsTray: React.FC<MotionGraphsTrayProps> = ({
 
   return (
     <section
-      aria-label="Grafik Gerakan Real-Time"
+      aria-label={t.ariaLabel}
       className="border-t border-slate-200 bg-slate-50 flex flex-col shrink-0"
     >
       {/* Tray Header Ribbon */}
@@ -342,7 +348,7 @@ export const MotionGraphsTray: React.FC<MotionGraphsTrayProps> = ({
             className="flex items-center gap-1.5 text-xs font-semibold text-slate-800 hover:text-blue-600 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
           >
             {isExpanded ? <ChevronDown className="w-4 h-4" /> : <ChevronUp className="w-4 h-4" />}
-            <span>Grafik Gerakan Real-Time</span>
+            <span>{t.trayTitle}</span>
           </button>
 
           <span className="text-slate-300" aria-hidden="true">|</span>
@@ -379,7 +385,7 @@ export const MotionGraphsTray: React.FC<MotionGraphsTrayProps> = ({
                 : 'text-slate-600 hover:text-slate-900'
             }`}
           >
-            Kecepatan Sendi
+            {t.jointVelocityBtn}
           </button>
           <button
             type="button"
@@ -390,7 +396,7 @@ export const MotionGraphsTray: React.FC<MotionGraphsTrayProps> = ({
                 : 'text-slate-600 hover:text-slate-900'
             }`}
           >
-            Error & Manipulabilitas
+            {t.errorManipBtn}
           </button>
         </div>
       </div>
@@ -399,7 +405,7 @@ export const MotionGraphsTray: React.FC<MotionGraphsTrayProps> = ({
       {isExpanded && (
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-2.5 p-2.5 h-[220px]">
           <TimeSeriesCanvasChart
-            title="Sudut Sendi (q1, q2, q3)"
+            title={t.jointAnglesTitle}
             unit="deg"
             historyRef={historyRef}
             series={JOINT_SERIES}
@@ -408,7 +414,7 @@ export const MotionGraphsTray: React.FC<MotionGraphsTrayProps> = ({
             tickDecimals={0}
           />
           <TimeSeriesCanvasChart
-            title="Posisi Kartesian (Target Putus vs Aktual)"
+            title={t.cartesianTitle}
             unit="m"
             historyRef={historyRef}
             series={XYZ_SERIES}
@@ -418,7 +424,7 @@ export const MotionGraphsTray: React.FC<MotionGraphsTrayProps> = ({
           />
           {secondaryMode === 'velocity' ? (
             <TimeSeriesCanvasChart
-              title="Kecepatan Sudut Sendi (dq/dt)"
+              title={t.velocityTitle}
               unit="deg/s"
               historyRef={historyRef}
               series={VELOCITY_SERIES}
@@ -428,10 +434,10 @@ export const MotionGraphsTray: React.FC<MotionGraphsTrayProps> = ({
             />
           ) : (
             <TimeSeriesCanvasChart
-              title="Error Pelacakan & Indeks Manipulabilitas"
+              title={t.errorManipTitle}
               unit="mm / x100"
               historyRef={historyRef}
-              series={ERROR_SERIES}
+              series={errorSeries}
               hoverRatio={hoverRatio}
               onHoverRatioChange={setHoverRatio}
               tickDecimals={1}
